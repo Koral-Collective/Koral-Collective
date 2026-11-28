@@ -8,7 +8,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-white bg-black py-14 text-sm text-white">
       <Container size="wide">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_0.7fr_1fr]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div className="space-y-4">
             <p className="font-serif text-3xl font-medium text-white">
               {siteConfig.name}
@@ -18,42 +18,48 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="text-left">
-            <p className="mb-4 text-xs font-medium tracking-[0.2em] text-white">
-              Connect
-            </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-sm text-white transition-colors hover:text-white"
-            >
-              WhatsApp
-            </a>
-            {siteConfig.contact.phone && (
-              <a
-                href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`}
-                className="mt-3 block text-sm text-white transition-colors hover:text-white"
+          <div className="text-left lg:col-start-2">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+              <p
+                role="heading"
+                aria-level={2}
+                className="col-span-2 mb-1 text-left font-serif text-3xl font-medium text-white"
               >
-                {siteConfig.contact.phone}
-              </a>
-            )}
-            <a
-              href={`mailto:${siteConfig.contact.email}`}
-              className="mt-3 block text-sm text-white transition-colors hover:text-white"
-            >
-              Email
-            </a>
-            {siteConfig.contact.instagram && (
+                Connect
+              </p>
               <a
-                href={siteConfig.contact.instagram}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 block text-sm text-white transition-colors hover:text-white"
+                className="block text-base leading-relaxed text-white transition-colors hover:text-white"
               >
-                Instagram
+                WhatsApp
               </a>
-            )}
+              {siteConfig.contact.phone && (
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`}
+                  className="block text-base leading-relaxed text-white transition-colors hover:text-white"
+                >
+                  {siteConfig.contact.phone}
+                </a>
+              )}
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className="block text-base leading-relaxed text-white transition-colors hover:text-white"
+              >
+                Email
+              </a>
+              {siteConfig.contact.instagram && (
+                <a
+                  href={siteConfig.contact.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-base leading-relaxed text-white transition-colors hover:text-white"
+                >
+                  Instagram
+                </a>
+              )}
+            </div>
           </div>
         </div>
 
