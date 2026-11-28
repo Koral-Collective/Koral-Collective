@@ -103,7 +103,7 @@ export function TeamAccordion({ groups }: TeamAccordionProps) {
         >
           {/* Group label */}
           <div className="pt-8 lg:pr-8">
-            <h3 className="text-xs font-medium tracking-[0.18em] text-[var(--color-brand-primary)]">
+            <h3 className="text-left text-xs font-medium text-[var(--color-brand-primary)]">
               {group.title}
             </h3>
           </div>

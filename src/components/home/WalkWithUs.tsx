@@ -82,6 +82,26 @@ function formatEventTime(value: string) {
   return `${hour % 12 || 12}:${minute} ${hour >= 12 ? "pm" : "am"}`;
 }
 
+function formatEventTitle(title: string, trail: string) {
+  const escapedTrail = trail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const titleWithoutRepeatedSuffix = title
+    .replace(new RegExp(`\\s+[-–—]\\s*${escapedTrail}\\s*$`, "i"), "")
+    .trim();
+  const normalize = (value: string) =>
+    value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const normalizedTitle = normalize(titleWithoutRepeatedSuffix);
+  const normalizedTrail = normalize(trail);
+
+  if (
+    normalizedTrail &&
+    ` ${normalizedTitle} `.includes(` ${normalizedTrail} `)
+  ) {
+    return titleWithoutRepeatedSuffix;
+  }
+
+  return `${titleWithoutRepeatedSuffix} · ${trail}`;
+}
+
 function EventDetails({ events }: { events: PublishedEvent[] }) {
   return (
     <section aria-labelledby="event-details-heading">
@@ -101,7 +121,7 @@ function EventDetails({ events }: { events: PublishedEvent[] }) {
               {formatEventDate(event.eventDate)}
             </p>
             <p className="mt-2 font-sans text-base leading-relaxed text-[#f3e8d2] sm:text-lg">
-              {event.title} · {event.trail}, led by {event.guide}
+              {formatEventTitle(event.title, event.trail)}, led by {event.guide}
             </p>
             <p className="mt-1 font-sans text-base leading-relaxed text-[#d8c09e] sm:text-lg">
               {formatEventTime(event.startTime)} - {formatEventTime(event.endTime)}
