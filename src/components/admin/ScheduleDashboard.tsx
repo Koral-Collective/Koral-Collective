@@ -32,9 +32,19 @@ const emptyDraft = (): Draft => ({
 });
 
 function toLocalDateTime(value: string) {
-  const date = new Date(value);
-  const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return offsetDate.toISOString().slice(0, 16);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date(value));
+  const get = (type: string) => parts.find((part) => part.type === type)?.value || "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
+}
+
+function indiaDateTimeToIso(value: string) {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) throw new Error("Enter a valid session date and time.");
+  const [, year, month, day, hour, minute] = match.map(Number);
+  return new Date(Date.UTC(year, month - 1, day, hour, minute) - (5 * 60 + 30) * 60_000).toISOString();
 }
 
 function displayDate(value: string) {
@@ -63,8 +73,8 @@ function EventFields({
         <input className={fieldClass} required maxLength={120} value={draft.title} onChange={(event) => update("title", event.target.value)} />
       </label>
       <label className="space-y-1.5 text-sm font-medium">
-        <span>Trail</span>
-        <input className={fieldClass} required maxLength={120} value={draft.trail} onChange={(event) => update("trail", event.target.value)} />
+        <span>Trail <span className="font-normal text-[var(--color-text-muted)]">(optional)</span></span>
+        <input className={fieldClass} maxLength={120} value={draft.trail} onChange={(event) => update("trail", event.target.value)} />
       </label>
       <label className="space-y-1.5 text-sm font-medium">
         <span>Guide</span>
@@ -113,6 +123,8 @@ export function ScheduleDashboard() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [listMode, setListMode] = useState<"upcoming" | "past" | "all">("upcoming");
+  const [selectedDate, setSelectedDate] = useState("");
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -157,7 +169,7 @@ export function ScheduleDashboard() {
       const response = await fetch(editingId ? `/api/admin/events/${editingId}` : "/api/admin/events", {
         method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...draft, eventDate: new Date(draft.eventDate).toISOString() }),
+        body: JSON.stringify({ ...draft, eventDate: indiaDateTimeToIso(draft.eventDate) }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save event.");
@@ -182,7 +194,7 @@ export function ScheduleDashboard() {
         body: JSON.stringify({
           ...event,
           ...patch,
-          eventDate: new Date(event.eventDate).toISOString(),
+          eventDate: indiaDateTimeToIso(toLocalDateTime(event.eventDate)),
         }),
       });
       const result = await response.json();
@@ -217,22 +229,23 @@ export function ScheduleDashboard() {
     }
   }
 
-  async function signOut() {
-    await fetch("/api/admin/auth", { method: "DELETE" });
-    window.location.assign("/admin");
-  }
-
   const buttonClass = "border border-[var(--color-border-strong)] px-3 py-2 text-xs font-semibold transition-colors hover:bg-[var(--color-bg-subtle)] disabled:cursor-wait disabled:opacity-50";
+  const now = Date.now();
+  const filteredEvents = events.filter((event) => {
+    const eventTime = new Date(event.eventDate).getTime();
+    const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(event.eventDate));
+    return (listMode === "all" || (listMode === "upcoming" ? eventTime >= now : eventTime < now)) && (!selectedDate || localDate === selectedDate);
+  }).sort((a, b) => listMode === "past" ? new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime() : new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-20 pt-36 sm:px-6 sm:pt-44 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border-strong)] pb-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">Admin</p>
-          <h1 className="mt-2 font-serif font-medium">Event schedule</h1>
-          <p className="mt-2 text-sm text-[var(--color-text-muted)]">Create and manage the events shown on the public schedule.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">Workspace / Schedule</p>
+          <h1 className="mt-1 font-serif font-medium">Event schedule</h1>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">Create and manage public sessions. Times are shown in India Standard Time (IST).</p>
         </div>
-        <button type="button" onClick={signOut} className={buttonClass}>Sign out</button>
+        <div className="text-right text-xs text-[var(--color-text-muted)]"><span className="font-semibold text-[var(--color-text-primary)]">{events.filter((event) => new Date(event.eventDate).getTime() >= now).length}</span> upcoming <span className="mx-1">·</span> <span className="font-semibold text-[var(--color-text-primary)]">{events.length}</span> total</div>
       </div>
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)]">
@@ -253,18 +266,23 @@ export function ScheduleDashboard() {
 
         <section aria-labelledby="events-list-heading">
           <div className="flex items-center justify-between gap-4">
-            <h2 id="events-list-heading" className="font-serif text-2xl font-medium">All events <span className="font-sans text-sm font-normal text-[var(--color-text-muted)]">({events.length})</span></h2>
+            <h2 id="events-list-heading" className="font-serif text-2xl font-medium">Sessions <span className="font-sans text-sm font-normal text-[var(--color-text-muted)]">({filteredEvents.length})</span></h2>
             <button type="button" onClick={() => void loadEvents()} disabled={loading} className={buttonClass}>{loading ? "Loading…" : "Refresh"}</button>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {(["upcoming", "past", "all"] as const).map((mode) => <button key={mode} type="button" onClick={() => setListMode(mode)} aria-pressed={listMode === mode} className={`rounded-md border px-3 py-2 text-xs font-semibold capitalize ${listMode === mode ? "border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white" : buttonClass}`}>{mode}</button>)}
+            <label className="ml-auto flex items-center gap-2 text-xs text-[var(--color-text-muted)]"><span>Filter date (IST)</span><input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} className="border border-[var(--color-border-strong)] bg-white px-2 py-1.5 text-xs" />{selectedDate ? <button type="button" onClick={() => setSelectedDate("")} className="underline">Clear</button> : null}</label>
           </div>
           {loading ? <p className="mt-5 text-sm text-[var(--color-text-muted)]" role="status">Loading events…</p> : null}
           {!loading && !events.length ? <p className="mt-5 border border-dashed border-[var(--color-border-strong)] p-6 text-sm text-[var(--color-text-muted)]">No events yet. Create one using the form.</p> : null}
+          {!loading && events.length > 0 && !filteredEvents.length ? <p className="mt-5 border border-dashed border-[var(--color-border-strong)] p-6 text-sm text-[var(--color-text-muted)]">No sessions match this date and view.</p> : null}
           <ul className="mt-5 space-y-4">
-            {events.map((event) => (
+            {filteredEvents.map((event) => (
               <li key={event.id} className="border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="font-serif text-xl font-medium">{event.title}</h3>
-                    <p className="mt-1 text-sm text-[var(--color-text-muted)]">{event.trail} · {displayDate(event.eventDate)}</p>
+                    <p className="mt-1 text-sm text-[var(--color-text-muted)]">{event.trail ? `${event.trail} · ` : ""}{displayDate(event.eventDate)}</p>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">{event.startTime}–{event.endTime} · ₹{event.indianPrice.toLocaleString("en-IN")} / ₹{event.foreignPrice.toLocaleString("en-IN")}</p>
                   </div>
                   <span className={`shrink-0 border px-2.5 py-1 text-xs font-semibold ${event.isPublished ? "border-green-800/30 bg-green-50 text-green-900" : "border-[var(--color-border-strong)] text-[var(--color-text-muted)]"}`}>

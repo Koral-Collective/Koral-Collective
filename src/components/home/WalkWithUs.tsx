@@ -92,6 +92,8 @@ function formatEventTitle(title: string, trail: string) {
   const normalizedTitle = normalize(titleWithoutRepeatedSuffix);
   const normalizedTrail = normalize(trail);
 
+  if (!normalizedTrail) return titleWithoutRepeatedSuffix;
+
   if (
     normalizedTrail &&
     ` ${normalizedTitle} `.includes(` ${normalizedTrail} `)

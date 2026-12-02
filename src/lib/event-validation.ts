@@ -20,7 +20,9 @@ export function validateEventInput(input: unknown): ValidationResult {
 
   const event = input as Record<string, unknown>;
   const title = typeof event.title === "string" ? event.title.trim() : "";
-  const trail = typeof event.trail === "string" ? event.trail.trim() : "";
+  const trail = event.trail === undefined || event.trail === null
+    ? ""
+    : typeof event.trail === "string" ? event.trail.trim() : undefined;
   const guide = typeof event.guide === "string" ? event.guide.trim() : "";
   const eventDate = typeof event.eventDate === "string" ? new Date(event.eventDate) : new Date(NaN);
   const startTime = typeof event.startTime === "string" ? event.startTime.trim() : "";
@@ -32,7 +34,7 @@ export function validateEventInput(input: unknown): ValidationResult {
     : typeof event.description === "string" ? event.description.trim() || null : undefined;
 
   if (!title || title.length > 120) return { error: "Title is required and must be 120 characters or fewer." };
-  if (!trail || trail.length > 120) return { error: "Trail is required and must be 120 characters or fewer." };
+  if (trail === undefined || trail.length > 120) return { error: "Trail must be text with 120 characters or fewer." };
   if (!guide || guide.length > 120) return { error: "Guide is required and must be 120 characters or fewer." };
   if (Number.isNaN(eventDate.getTime())) return { error: "Enter a valid event date and time." };
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) {
