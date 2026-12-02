@@ -22,7 +22,7 @@ export function AdminLogin() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to sign in.");
-      window.location.assign("/schedule");
+      window.location.assign("/admin/schedule");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in. Please try again.");
       setLoading(false);
@@ -30,7 +30,7 @@ export function AdminLogin() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md px-4 pb-20 pt-36 sm:px-6 sm:pt-44" aria-labelledby="admin-login-title">
+    <section className="mx-auto w-full max-w-md px-4 pb-20 pt-12 sm:px-6 sm:pt-16" aria-labelledby="admin-login-title">
       <div className="border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-6 sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">Koral Collective</p>
         <h1 id="admin-login-title" className="mt-3 font-serif font-medium">Admin sign in</h1>

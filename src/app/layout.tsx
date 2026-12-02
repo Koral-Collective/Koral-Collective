@@ -5,6 +5,7 @@ import { EB_Garamond, Source_Sans_3 } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipToMain } from "@/components/layout/SkipToMain";
+import { RouteChrome } from "@/components/layout/RouteChrome";
 import { siteConfig } from "@/content/site";
 import "@/styles/globals.css";
 
@@ -47,9 +48,7 @@ export default function RootLayout({
         className={`min-h-screen antialiased ${fontDisplay.variable} ${fontBody.variable}`}
       >
         <SkipToMain />
-        <SiteHeader />
-        <main id="main-content">{children}</main>
-        <SiteFooter />
+        <RouteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</RouteChrome>
       </body>
     </html>
   );
