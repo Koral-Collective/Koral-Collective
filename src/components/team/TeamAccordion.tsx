@@ -102,8 +102,8 @@ export function TeamAccordion({ groups }: TeamAccordionProps) {
           className="grid border-b border-[var(--color-border-subtle)] lg:grid-cols-[minmax(9rem,0.35fr)_1fr]"
         >
           {/* Group label */}
-          <div className="pt-8 lg:pr-8">
-            <h3 className="text-left text-xs font-medium text-[var(--color-brand-primary)]">
+          <div className="flex items-center justify-center pt-8 lg:pt-0">
+            <h3 className="text-center text-xs font-medium text-[var(--color-brand-primary)]">
               {group.title}
             </h3>
           </div>
