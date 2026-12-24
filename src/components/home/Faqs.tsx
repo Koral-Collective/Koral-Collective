@@ -104,39 +104,43 @@ export function Faqs() {
           >
             Frequently asked questions
           </h1>
-          <button
-            type="button"
-            onClick={() => setOpenQuestions(allQuestionsOpen ? [] : faqs.map((faq) => faq.question))}
-            className="mt-6 text-xs font-medium tracking-[0.14em] text-[var(--color-text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--color-brand-primary)]"
-          >
-            {allQuestionsOpen ? "Collapse all" : "Expand all"}
-          </button>
         </div>
-        <div className="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
-          {faqs.map((faq) => (
-            <div key={faq.question} className="py-5">
-              <button
-                type="button"
-                className="flex w-full items-center justify-between gap-6 text-left font-serif text-xl text-[var(--color-text-primary)]"
-                aria-expanded={openQuestions.includes(faq.question)}
-                onClick={() => toggleQuestion(faq.question)}
-              >
-                {faq.question}
-                <span className={`font-sans text-2xl font-light text-[var(--color-brand-primary)] transition-transform duration-300 ${openQuestions.includes(faq.question) ? "rotate-45" : ""}`} aria-hidden="true">
-                  +
-                </span>
-              </button>
-              <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${openQuestions.includes(faq.question) ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                <div className="min-h-0 overflow-hidden">
-                  <div className="max-w-2xl space-y-3 pt-3 pr-8 text-base leading-relaxed text-[var(--color-text-muted)]">
-                    {faq.answer.map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
+        <div>
+          <div className="mb-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setOpenQuestions(allQuestionsOpen ? [] : faqs.map((faq) => faq.question))}
+              className="text-xs font-medium tracking-[0.14em] text-[var(--color-text-muted)] underline underline-offset-4 transition-colors hover:text-[var(--color-brand-primary)]"
+            >
+              {allQuestionsOpen ? "Collapse all" : "Expand all"}
+            </button>
+          </div>
+          <div className="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
+            {faqs.map((faq) => (
+              <div key={faq.question} className="py-5">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between gap-6 text-left font-serif text-xl text-[var(--color-text-primary)]"
+                  aria-expanded={openQuestions.includes(faq.question)}
+                  onClick={() => toggleQuestion(faq.question)}
+                >
+                  {faq.question}
+                  <span className={`font-sans text-2xl font-light text-[var(--color-brand-primary)] transition-transform duration-300 ${openQuestions.includes(faq.question) ? "rotate-45" : ""}`} aria-hidden="true">
+                    +
+                  </span>
+                </button>
+                <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${openQuestions.includes(faq.question) ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                  <div className="min-h-0 overflow-hidden">
+                    <div className="max-w-2xl space-y-3 pt-3 pr-8 text-base leading-relaxed text-[var(--color-text-muted)]">
+                      {faq.answer.map((paragraph, i) => (
+                        <p key={i}>{paragraph}</p>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </Section>
