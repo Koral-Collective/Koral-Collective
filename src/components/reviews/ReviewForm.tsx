@@ -138,7 +138,7 @@ export function ReviewForm() {
                   onChange={(event) => setAllowPublish(event.target.checked)}
                   className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand-primary)]"
                 />
-                <span>I give permission for my review to be published on the Koral Collective website.</span>
+                <span>I give permission for my review to be published on the koral collective website.</span>
               </label>
               <p className="pl-7 text-xs leading-relaxed text-[var(--color-text-muted)]">
                 Permission is optional. Reviews are never published automatically; an admin must approve them.
