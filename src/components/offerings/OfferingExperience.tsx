@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { CarouselArrows } from "@/components/ui/CarouselControls";
 import { Section } from "@/components/ui/Section";
+import { ReviewsCarousel } from "@/components/offerings/ReviewsCarousel";
 import { getAllExperiences, getSiteConfig } from "@/content";
 
 type Trail = {
@@ -331,6 +332,7 @@ export function OfferingExperience() {
 
         </div>
       </Section>
+      <ReviewsCarousel />
     </div>
   );
 }

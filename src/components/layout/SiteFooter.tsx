@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { getSiteConfig } from "@/content";
 import { Container } from "@/components/ui/Container";
 
@@ -59,6 +61,12 @@ export function SiteFooter() {
                   Instagram
                 </a>
               )}
+              <Link
+                href="/review"
+                className="block text-base leading-relaxed text-white transition-colors hover:text-white"
+              >
+                Leave a review
+              </Link>
             </div>
           </div>
         </div>

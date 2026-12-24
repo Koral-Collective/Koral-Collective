@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 
 const navItems = [
   { href: "/admin/schedule", label: "Schedule", icon: "▦" },
+  { href: "/admin/reviews", label: "Reviews", icon: "★" },
   { href: "/admin/analytics", label: "Analytics", icon: "↗" },
 ];
 

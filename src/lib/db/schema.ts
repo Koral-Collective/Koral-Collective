@@ -80,3 +80,14 @@ export const analyticsEvents = pgTable("analytics_events", {
   index("analytics_events_source_created_idx").on(table.source, table.createdAt),
   index("analytics_events_type_created_idx").on(table.eventType, table.createdAt),
 ]);
+
+export const reviews = pgTable("reviews", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  text: text("text").notNull(),
+  name: text("name").notNull(),
+  profession: text("profession"),
+  country: text("country"),
+  allowPublish: boolean("allow_publish").default(false).notNull(),
+  isPublished: boolean("is_published").default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
